@@ -22,7 +22,7 @@
 - **书库功能已整体移除**（2026-11-28，`5788573`）：页面/API/worker/schema/`~/reading-books` 全删，`gxreading-dav` 已停（inactive 属预期）；`/books`、`/readest-setup`、`/api/books/*`、`/api/v1/books` 均 404；备份在 `~/backups/reading-library-20261128-114323/`
 - 阅读器改由 **BookOrbit**（`book.gxwtf.cn`，`bookorbit-app` 容器 healthy）独立承担，OIDC 走本站 `/oidc`；Readest / Calibre-Web 弃用，`gxreadest.service` 停用（failed 属预期）
 - **PDF 原样查看**（2026-11-28，`5cf7213`/`7a0734d`）：`kind=document` 且带 `pdfPath` 的条目在详情页用 `<object type="application/pdf">` 指向本站代理 `/api/pdf/<id>`（未登录 401、越权 404）；本地 PDF 可直接拖进投放区，文件落在 `~/reading-pdfs/<sha256>.pdf`；抽取文字仍保留可搜索/划线
-- 内容侧复核（2026-11-29）：`Entry` 32 条、`Highlight` 2 条、PDF 条目 1 条（id 70）；`pnpm typecheck` 通过
+- 内容侧复核（2026-11-29）：`Entry` 32 条、`Highlight` 2 条、PDF 条目 1 条（id 70）；`pnpm typecheck` 通过；`~/reading-pdfs/` 1 个 PDF，`~/reading-books/` 仅剩空目录 `u2691`（书库已移除，`worker/sync_library.sh` 随之删除，无需再跑一致性检查）；`/` 与 `/annotations` 307（登录跳转）、`/books` 404 符合预期
 - 前端验证改走 e2e 脚本（`scripts/e2e/`，Edge + playwright-core，10 项断言），不再依赖服务器装 Playwright
 - 账号隔离已落地：笔记/条目按广学账号隔离 DB/API/页面
 - 元数据统一走 **ISBN 匹配**（豆瓣 `/isbn/` 直达），`gx-bookmeta.service` 每 6 小时补全一次
