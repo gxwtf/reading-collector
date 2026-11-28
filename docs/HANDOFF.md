@@ -17,18 +17,16 @@
 | 仓库 | `gxwtf/reading-collector`（主）+ `kyoukawa/reading-collector`（镜像） |
 | 文档 | `docs/wiki/*`，发布在 `dev.gxwtf.cn/reading/` |
 
-## 当前状态（2026-11-28）
+## 当前状态（2026-11-29）
 
-- 书库已收敛为**根目录单一副本**：`~/reading-books/u<id>/*.epub|pdf` 为唯一真身（按账号分目录），`Readest/books/<hash>/` 走硬链接，`library.json` 由脚本生成
-- 一条龙：`sh worker/sync_library.sh`（扫描 → 书名/作者清洗 → 元数据+封面 → 发布 → 去重 → 孤儿清理），上传即触发，另有定时任务
-- 四层计数一致（2026-11-28 实测）：u2691 根目录 11 / DB 11 / Readest 目录 11 / library.json 11；u16、u2440、u2443、u2449、u2537 新账号 0/0/0/0
-- 注：`Book` 表用 `fileName`（相对 `READEST_BOOKS_DIR`）核对，没有 `file_path` 列；`死亡否认.pdf` 为 85MB PDF，正常在库
-- 内容侧复核（2026-11-28）：`Entry` 31 条、`Highlight` 2 条；`pnpm typecheck` 通过，`sync_library.sh` 无增删（四层计数未变）
-- 账号隔离已落地：新账号自动开通书库目录 + 独立 WebDAV 实例/凭据，打开阅读器时自动写入本账号 WebDAV 配置
-- 阅读器已统一到 **BookOrbit**（`bookorbit-app` 容器 healthy）：Readest / Calibre-Web 均弃用，`gxreadest.service` 已停用（failed 属预期，勿当故障处理）
+- **书库功能已整体移除**（2026-11-28，`5788573`）：页面/API/worker/schema/`~/reading-books` 全删，`gxreading-dav` 已停（inactive 属预期）；`/books`、`/readest-setup`、`/api/books/*`、`/api/v1/books` 均 404；备份在 `~/backups/reading-library-20261128-114323/`
+- 阅读器改由 **BookOrbit**（`book.gxwtf.cn`，`bookorbit-app` 容器 healthy）独立承担，OIDC 走本站 `/oidc`；Readest / Calibre-Web 弃用，`gxreadest.service` 停用（failed 属预期）
+- **PDF 原样查看**（2026-11-28，`5cf7213`/`7a0734d`）：`kind=document` 且带 `pdfPath` 的条目在详情页用 `<object type="application/pdf">` 指向本站代理 `/api/pdf/<id>`（未登录 401、越权 404）；本地 PDF 可直接拖进投放区，文件落在 `~/reading-pdfs/<sha256>.pdf`；抽取文字仍保留可搜索/划线
+- 内容侧复核（2026-11-29）：`Entry` 32 条、`Highlight` 2 条、PDF 条目 1 条（id 70）；`pnpm typecheck` 通过
+- 前端验证改走 e2e 脚本（`scripts/e2e/`，Edge + playwright-core，10 项断言），不再依赖服务器装 Playwright
+- 账号隔离已落地：笔记/条目按广学账号隔离 DB/API/页面
 - 元数据统一走 **ISBN 匹配**（豆瓣 `/isbn/` 直达），`gx-bookmeta.service` 每 6 小时补全一次
-- 入口收敛：导航只留「书库」，书库页给「添加书籍 / 去读书」两个按钮；站点名统一为「广学读书」
-- 服务：`gxreading`、`gxreading-worker`、`gxreading-dav`、`nginx` 均 active；`pnpm typecheck` 通过
+- 服务：`gxreading`、`gxreading-worker`、`nginx` 均 active；`gxreading-dav`、`gxreadest` inactive（预期）
 - 部署：零停机脚本 + `flock` 串行构建，保留旧 chunk；**禁止在仓库内裸跑 `pnpm build`**；2026-11-23 起统一部署器新增 `mode=static`（构建→快照→冒烟→失败回滚），并补登记 `gxmemorize`/`gxgis`/`gxis` 三个项目
 - 账号隔离第一阶段已提交（`98f7058`，书库/笔记按广学账号隔离 DB/API/页面）
 - 已提交（`2dfa1ba`）：EPUB 导入（`jszip` 解包 + `turndown` 转 Markdown，`/api/entries/epub` + `src/lib/{epub,entry-import}.ts`）、**OIDC Provider**（`src/app/oidc/*` + `src/lib/oidc.ts`，签名私钥在 `.oidc/`，已加 `.gitignore`）；Markdown 导入已抽到 `saveTextEntry` 复用；`worker/prune_stale_books.py` 与 `readest.ts` 跳过 `Readest/`、`covers/` 目录的小修一并入库
@@ -47,7 +45,7 @@
 ## 设计约束
 
 - 视觉与 `ti.gxwtf.cn`（新版题库）对齐：oklch 语义令牌、`--brand` 品牌红、`rounded-xl` 卡片、`Button size="sm"` 筛选胶囊、导航红色下划线
-- 改前端必须过 `pnpm typecheck` + `pnpm build`；只能使用语义 token，禁 `#hex`、禁 `bg-xxx/15` 这类任意透明度（Tailwind 可能不生成）
+- 改前端必须过 `pnpm typecheck`；**禁止在仓库裸跑 `pnpm build`**（会清空 `.next` 导致线上白屏），部署一律 `bash scripts/project.sh deploy reading`；只能使用语义 token，禁 `#hex`、禁 `bg-xxx/15` 这类任意透明度（Tailwind 可能不生成）
 - 提交：Conventional Commits + 中文；改完同时推主仓
 
 ## 已知坑（都踩过）
@@ -71,4 +69,4 @@
 ## 远程 agent 注意
 
 - 远程 agent **不能 sudo、不能 git push**；需要重启/推送时把命令写进交付说明，由端上或人执行
-- 项目路径 `/home/gxwtf/gxwtf_reading`，构建用 `pnpm build`（固定 `--webpack`）
+- 项目路径 `/home/gxwtf/gxwtf_reading`，部署用 `bash scripts/project.sh deploy reading`（内部固定 `--webpack` 构建 + 快照 + 冒烟 + 失败回滚）
