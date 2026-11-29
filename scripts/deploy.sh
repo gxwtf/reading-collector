@@ -187,8 +187,12 @@ cmd_deploy() {
   # 过来的工作区里那份是**上一次构建时的**。改了 schema 却不重新生成，
   # `next build` 的 TypeScript 检查会对着旧类型报「属性不存在」——
   # 2026-11-28 加 Entry.pdfPath 时就是这么挂的。
-  ( cd "$BUILD_DIR" && pnpm exec prisma generate >/tmp/prisma-gen-$PROJECT.log 2>&1 ) \
-    || { tail -20 "/tmp/prisma-gen-$PROJECT.log"; log_event deploy failed version="$name" sha="$sha" stage=prisma; die "prisma generate 失败"; }
+  if [ -f "$BUILD_DIR/prisma/schema.prisma" ] || [ -f "$BUILD_DIR/prisma.config.ts" ]; then
+    ( cd "$BUILD_DIR" && pnpm exec prisma generate >/tmp/prisma-gen-$PROJECT.log 2>&1 ) \
+      || { tail -20 "/tmp/prisma-gen-$PROJECT.log"; log_event deploy failed version="$name" sha="$sha" stage=prisma; die "prisma generate 失败"; }
+  else
+    say "— 无 prisma schema，跳过 prisma generate —"
+  fi
   ( cd "$BUILD_DIR" && pnpm build >/tmp/build-$PROJECT.log 2>&1 ) || { tail -30 /tmp/build-$PROJECT.log; log_event deploy failed version="$name" sha="$sha" stage=build; die "构建失败"; }
   ok "构建完成"
 
