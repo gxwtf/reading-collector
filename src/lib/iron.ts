@@ -16,6 +16,7 @@ export const defaultSession: SessionData = {
 
 export const sessionOptions: SessionOptions = {
   password: process.env.SECRET_COOKIE_PASSWORD as string,
+  ttl: 60 * 60 * 24,
   cookieName: "gxreading_session",
   cookieOptions: {
     secure: process.env.NODE_ENV === "production",
