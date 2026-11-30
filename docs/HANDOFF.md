@@ -17,7 +17,7 @@
 | 仓库 | `gxwtf/reading-collector`（主）+ `kyoukawa/reading-collector`（镜像） |
 | 文档 | `docs/wiki/*`，发布在 `dev.gxwtf.cn/reading/` |
 
-## 当前状态（2026-11-30）
+## 当前状态（2026-12-01）
 
 - **书库功能已整体移除**（2026-11-28，`5788573`）：页面/API/worker/schema/`~/reading-books` 全删，`gxreading-dav` 已停（inactive 属预期）；`/books`、`/readest-setup`、`/api/books/*`、`/api/v1/books` 均 404；备份在 `~/backups/reading-library-20261128-114323/`
 - 阅读器改由 **BookOrbit**（`book.gxwtf.cn`，`bookorbit-app` 容器 healthy）独立承担，OIDC 走本站 `/oidc`；Readest / Calibre-Web 弃用，`gxreadest.service` 停用（failed 属预期）
@@ -27,6 +27,7 @@
 - 前端验证改走 e2e 脚本（`scripts/e2e/`，Edge + playwright-core，10 项断言），不再依赖服务器装 Playwright
 - 账号隔离已落地：笔记/条目按广学账号隔离 DB/API/页面
 - 元数据统一走 **ISBN 匹配**（豆瓣 `/isbn/` 直达），`gx-bookmeta.service` 每 6 小时补全一次
+- ⚠️ 待处理（2026-12-01 体检发现）：`gx-bookmeta.timer` 仍每 6 小时触发，但 `worker/enrich_isbn.py` 已随书库移除（`5788573`）被删，服务每次都 `status=2` 失败刷日志；该脚本原本补全的是 Book 表元数据，书库已迁到 BookOrbit，建议停用 `gx-bookmeta.timer`（需 sudo，未擅自操作）
 - 服务：`gxreading`、`gxreading-worker`、`nginx` 均 active；`gxreading-dav`、`gxreadest` inactive（预期）
 - 部署：零停机脚本 + `flock` 串行构建，保留旧 chunk；**禁止在仓库内裸跑 `pnpm build`**；2026-11-23 起统一部署器新增 `mode=static`（构建→快照→冒烟→失败回滚），并补登记 `gxmemorize`/`gxgis`/`gxis` 三个项目
 - 账号隔离第一阶段已提交（`98f7058`，书库/笔记按广学账号隔离 DB/API/页面）
