@@ -182,6 +182,13 @@ cmd_deploy() {
   if [ -d "$APP_DIR/node_modules" ]; then
     cp -al "$APP_DIR/node_modules" "$BUILD_DIR/node_modules" 2>/dev/null || cp -a "$APP_DIR/node_modules" "$BUILD_DIR/node_modules"
   fi
+  # 子包（如 gxreact 的 ecosystem/，独立 lockfile + 独立 node_modules）：
+  # 部署器不装依赖，必须把线上已装好的子包依赖硬链进构建副本，否则 build:* 会失败。
+  if [ -d "$APP_DIR/ecosystem/node_modules" ]; then
+    rm -rf "$BUILD_DIR/ecosystem/node_modules"
+    cp -al "$APP_DIR/ecosystem/node_modules" "$BUILD_DIR/ecosystem/node_modules" 2>/dev/null \
+      || cp -a "$APP_DIR/ecosystem/node_modules" "$BUILD_DIR/ecosystem/node_modules"
+  fi
   # Prisma Client 必须在构建前重新生成。
   # src/generated/ 在 .gitignore 里（它是由 schema 派生的产物），所以 rsync
   # 过来的工作区里那份是**上一次构建时的**。改了 schema 却不重新生成，
@@ -195,6 +202,12 @@ cmd_deploy() {
   fi
   ( cd "$BUILD_DIR" && pnpm build >/tmp/build-$PROJECT.log 2>&1 ) || { tail -30 /tmp/build-$PROJECT.log; log_event deploy failed version="$name" sha="$sha" stage=build; die "构建失败"; }
   ok "构建完成"
+
+  # 子包产物（gxreact 的 ecosystem 构建到 public/ecosystem，不在 .next 里）：
+  # 单独快照，切换时一起同步，否则线上仍是上一版 index.html/assets。
+  if [ -d "$BUILD_DIR/public/ecosystem" ]; then
+    rsync -a --delete "$BUILD_DIR/public/ecosystem/" "$dir/public-ecosystem/"
+  fi
 
   # 2) 快照：新构建 + 旧构建 + 数据库
   rsync -a --delete "$BUILD_DIR/.next/" "$dir/next/"
@@ -225,6 +238,9 @@ cmd_deploy() {
   # 旧的 server/route-cache 会留下来并且优先级高于新构建的静态产物，
   # 造成「新构建 + 旧页面缓存」，Server Action id 对不上 → 409。
   rm -rf "$APP_DIR/.next/server/route-cache"
+  if [ -d "$dir/public-ecosystem" ]; then
+    rsync -a --delete "$dir/public-ecosystem/" "$APP_DIR/public/ecosystem/"
+  fi
   systemctl --user is-active >/dev/null 2>&1 || true
   sudo -n systemctl restart "$SERVICE" || die "重启 $SERVICE 失败"
   sleep 6
@@ -278,6 +294,9 @@ cmd_rollback() {
   else
     rsync -a --delete "$target/next/" "$APP_DIR/.next/"
     rm -rf "$APP_DIR/.next/server/route-cache"
+    if [ -d "$target/public-ecosystem" ]; then
+      rsync -a --delete "$target/public-ecosystem/" "$APP_DIR/public/ecosystem/"
+    fi
     sudo -n systemctl restart "$SERVICE" || die "重启失败"
     sleep 6
   fi
