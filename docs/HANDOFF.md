@@ -28,7 +28,7 @@
 - 账号隔离已落地：笔记/条目按广学账号隔离 DB/API/页面
 - 元数据统一走 **ISBN 匹配**（豆瓣 `/isbn/` 直达），`gx-bookmeta.service` 每 6 小时补全一次
 - ⚠️ 待处理（2026-12-01 体检发现，12-02 仍在刷）：`gx-bookmeta.timer` 仍每 6 小时触发，但 `worker/enrich_isbn.py` 已随书库移除（`5788573`）被删，服务每次都 `status=2` 失败刷日志（近 2 天 9 次）；该脚本原本补全的是 Book 表元数据，书库已迁到 BookOrbit，建议停用 `gx-bookmeta.timer`（需 sudo，未擅自操作）
-- 内容侧复核（2026-12-03）：`pnpm typecheck` 通过；`~/reading-pdfs/` 1 个 PDF；`/tmp` 仅剩 `gxwtf-wp-cron.lock`（0 字节，属其他项目，未动），仓库无未跟踪 `.tmp/.bak`；书库一致性检查已随书库移除作废（`worker/sync_library.sh` 不存在，属预期）；`gx-bookmeta.timer` 仍在每 6 小时失败刷日志（12-01 起 8 次），仍待停用
+- 内容侧复核（2026-12-03）：`pnpm typecheck` 通过；`~/reading-pdfs/` 1 个 PDF；`/tmp` 无 gxwtf 名下超 1 天文件（其余为他人 socket/临时目录，未动），仓库无未跟踪 `.tmp/.bak`；书库一致性检查已随书库移除作废（`worker/sync_library.sh` 不存在，属预期）；`gx-bookmeta.timer` 仍在每 6 小时失败刷日志（最近 12-02 22:34，`worker/enrich_isbn.py` 不存在），仍待停用
 - 服务：`gxreading`、`gxreading-worker`、`nginx` 均 active；`gxreading-dav`、`gxreadest` inactive（预期）
 - 部署：零停机脚本 + `flock` 串行构建，保留旧 chunk；**禁止在仓库内裸跑 `pnpm build`**；2026-11-23 起统一部署器新增 `mode=static`（构建→快照→冒烟→失败回滚），并补登记 `gxmemorize`/`gxgis`/`gxis` 三个项目
 - 账号隔离第一阶段已提交（`98f7058`，书库/笔记按广学账号隔离 DB/API/页面）
