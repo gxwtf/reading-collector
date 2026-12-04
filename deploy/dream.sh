@@ -4,6 +4,8 @@
 set -e
 cd /home/gxwtf/gxwtf_reading || exit 1
 . /home/gxwtf/.config/agent-cloud/env
+# 项目库连接串在仓库 .env（agent-cloud/env 里的 DATABASE_URL 指向 gxwtf_agent，查不到业务表）
+set -a; . /home/gxwtf/gxwtf_reading/.env; set +a
 
 LOG=/home/gxwtf/dream/dream.log
 mkdir -p /home/gxwtf/dream
@@ -15,8 +17,8 @@ mkdir -p /home/gxwtf/dream
   GITCOUNT=$(git log --since='24 hours ago' --oneline | wc -l)
   SERVICES=$(systemctl is-active gxreading gxreading-worker gxreading-dav gxreadest nginx 2>/dev/null | tr '\n' ' ')
   DISK=$(df -h / | tail -1 | awk '{print $5" used, "$4" free"}')
-  BOOKS=$(ls /home/gxwtf/reading-books/*.epub /home/gxwtf/reading-books/*.pdf 2>/dev/null | wc -l)
-  DBS=$(PGPASSWORD=wddxgy_2714 psql "$DATABASE_URL" -tAc 'select count(*) from "Book"' 2>/dev/null || echo '?')
+  PDFS=$(ls /home/gxwtf/reading-pdfs/*.pdf 2>/dev/null | wc -l)
+  DBS=$(PGPASSWORD=wddxgy_2714 psql "$DATABASE_URL" -tAc 'select count(*) from "Entry" where kind = '"'"'document'"'"' and "pdfPath" is not null' 2>/dev/null || echo '?')
   ENTRIES=$(PGPASSWORD=wddxgy_2714 psql "$DATABASE_URL" -tAc 'select count(*) from "Entry"' 2>/dev/null || echo '?')
   NOTES=$(PGPASSWORD=wddxgy_2714 psql "$DATABASE_URL" -tAc 'select count(*) from "BookAnnotation"' 2>/dev/null || echo '?')
 
@@ -28,11 +30,11 @@ mkdir -p /home/gxwtf/dream
 ${GITLOG}
 - 服务状态（gxreading / worker / dav / readest / nginx）：${SERVICES}
 - 磁盘：${DISK}
-- 书库：磁盘 ${BOOKS} 本 / 数据库 ${DBS} 本；条目 ${ENTRIES} 条；笔记 ${NOTES} 条
+- 内容：PDF 文件 ${PDFS} 个 / DB 中 PDF 条目 ${DBS} 条；条目 ${ENTRIES} 条；笔记 ${NOTES} 条（书库功能已于 2026-11-28 移除）
 
 ## 你要做的事（按顺序，能省则省）
 1. 体检：pnpm typecheck 通过即可，不用 build；失败才修
-2. 书库一致性：跑 sh worker/sync_library.sh，确认四层计数一致（根目录 / DB / Readest 目录 / library.json 条目），不一致就修
+2. 一致性：书库功能已移除（`worker/sync_library.sh` 不存在属预期，别去找）；改为核对 `~/reading-pdfs/*.pdf` 数量与 DB 中 `kind='document'` 且带 pdfPath 的条目数是否吻合，不一致就查原因
 3. 清理：/tmp 下超过 1 天的临时文件删掉；仓库里未跟踪的 .tmp / .bak 清掉（别碰 node_modules、.next）
 4. 文档：如果今天有功能变更，更新 docs/HANDOFF.md 的「当前状态」几行，不要长篇
 5. 收尾：git add 改动（只加自己碰的文件），commit 'chore(dream): 每日整理 $(date +%F)'，push origin main
