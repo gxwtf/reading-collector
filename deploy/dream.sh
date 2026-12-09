@@ -20,7 +20,7 @@ mkdir -p /home/gxwtf/dream
   PDFS=$(ls /home/gxwtf/reading-pdfs/*.pdf 2>/dev/null | wc -l)
   DBS=$(PGPASSWORD=wddxgy_2714 psql "$DATABASE_URL" -tAc 'select count(*) from "Entry" where kind = '"'"'document'"'"' and "pdfPath" is not null' 2>/dev/null || echo '?')
   ENTRIES=$(PGPASSWORD=wddxgy_2714 psql "$DATABASE_URL" -tAc 'select count(*) from "Entry"' 2>/dev/null || echo '?')
-  NOTES=$(PGPASSWORD=wddxgy_2714 psql "$DATABASE_URL" -tAc 'select count(*) from "BookAnnotation"' 2>/dev/null || echo '?')
+  NOTES=$(PGPASSWORD=wddxgy_2714 psql "$DATABASE_URL" -tAc 'select count(*) from "Highlight"' 2>/dev/null || echo '?')
 
   PROMPT=$(cat <<TXT
 【dream｜每日凌晨自动整理】今天是 $(date '+%Y-%m-%d')。
@@ -30,7 +30,7 @@ mkdir -p /home/gxwtf/dream
 ${GITLOG}
 - 服务状态（gxreading / worker / dav / readest / nginx）：${SERVICES}
 - 磁盘：${DISK}
-- 内容：PDF 文件 ${PDFS} 个 / DB 中 PDF 条目 ${DBS} 条；条目 ${ENTRIES} 条；笔记 ${NOTES} 条（书库功能已于 2026-11-28 移除）
+- 内容：PDF 文件 ${PDFS} 个 / DB 中 PDF 条目 ${DBS} 条；条目 ${ENTRIES} 条；划线批注 ${NOTES} 条（书库功能已于 2026-11-28 移除）
 
 ## 你要做的事（按顺序，能省则省）
 1. 体检：pnpm typecheck 通过即可，不用 build；失败才修
