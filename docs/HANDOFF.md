@@ -38,6 +38,7 @@
 - 内容侧复核（2026-12-10）：`pnpm typecheck` 通过；DB `Entry` 33 条、`Highlight` 2 条、PDF 条目 1 条，`~/reading-pdfs/` 1 个 PDF（吻合）；`/tmp` 无 gxwtf 名下超 1 天文件，仓库无未跟踪 `.tmp/.bak`；修掉 `deploy/dream.sh` 里查已删表 `BookAnnotation` 的笔记统计（改查 `Highlight`，此前每日派单里笔记数一直是 `?`）；`gx-bookmeta.timer` 仍在每 6 小时失败刷日志（最近 12-09 22:34），仍待停用
 - 内容侧复核（2026-12-11）：`pnpm typecheck` 通过；DB `Entry` 33 条、`Highlight` 2 条、PDF 条目 1 条，`~/reading-pdfs/` 1 个 PDF（吻合）；`/tmp` 清掉 gxwtf 名下 12-09 遗留 2 项（`old_cn.py`、空的 `gxwtf-wp-cron.lock`），保留仍被 python 进程占用的 `/tmp/pymp-855_1n3j` 套接字；仓库无未跟踪 `.tmp/.bak`；磁盘 79%（386G 可用）；`gx-bookmeta.timer` 仍在每 6 小时失败刷日志（最近 12-10 22:35），仍待停用
 - 内容侧复核（2026-12-12）：`pnpm typecheck` 通过；DB `Entry` 33 条、`Highlight` 2 条、PDF 条目 1 条，`~/reading-pdfs/` 1 个 PDF（吻合）；`/tmp` 无 gxwtf 名下超 1 天文件，仓库无未跟踪 `.tmp/.bak`；磁盘 78%（401G 可用）；`gx-bookmeta.timer` 仍在每 6 小时失败刷日志（最近 12-11 18:32，`worker/enrich_isbn.py` 不存在），已连续 12 天，仍待停用
+- 内容侧复核（2026-12-13）：`pnpm typecheck` 通过；DB `Entry` 33 条、`Highlight` 2 条、PDF 条目 1 条，`~/reading-pdfs/` 1 个 PDF（吻合）；`/tmp` 无 gxwtf 名下超 1 天文件，仓库无未跟踪 `.tmp/.bak`；磁盘 79%（390G 可用）；英文名统一为 **Guangxue Reading**（`90678e5`，仅 README 标题，无功能变更）；`gx-bookmeta.timer` 仍在每 6 小时失败刷日志（最近 12-12 18:32，`worker/enrich_isbn.py` 不存在），已连续 13 天，仍待停用
 - 服务：`gxreading`、`gxreading-worker`、`nginx` 均 active；`gxreading-dav`、`gxreadest` inactive（预期）
 - 部署：零停机脚本 + `flock` 串行构建，保留旧 chunk；**禁止在仓库内裸跑 `pnpm build`**；2026-11-23 起统一部署器新增 `mode=static`（构建→快照→冒烟→失败回滚），并补登记 `gxmemorize`/`gxgis`/`gxis` 三个项目
 - 账号隔离第一阶段已提交（`98f7058`，书库/笔记按广学账号隔离 DB/API/页面）
