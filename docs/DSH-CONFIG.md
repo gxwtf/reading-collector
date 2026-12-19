@@ -123,17 +123,16 @@ cat >> /tmp/dsh-deploy-rule.md <<'MD'
 任何部署都不要手写 build/restart，一律走统一部署器：
 
 ```bash
-cd ~/gxwtf_reading
-scripts/project.sh list              # 17 个项目 + 状态
-scripts/project.sh smoke all         # 全站冒烟
-scripts/project.sh deploy <name>     # 构建→快照→切换→冒烟（失败自动回滚）
-scripts/project.sh rollback <name>   # 回滚（仅 next 模式）
+~/gxdeploy/scripts/project.sh list              # 20 个项目 + 状态
+~/gxdeploy/scripts/project.sh smoke all         # 全站冒烟
+~/gxdeploy/scripts/project.sh deploy <name>     # 构建→快照→切换→冒烟（失败自动回滚）
+~/gxdeploy/scripts/project.sh rollback <name>   # 回滚（仅 next/static 模式）
 ```
 
 **禁止**在项目目录直接 `pnpm build`：Next 会先清空 `.next`，
 线上立刻白屏（2026-11-08 实际发生过，约 15 分钟）。
 
-项目清单 `deploy/projects.conf`，日志 `~/deploy-log.jsonl`（自动写，不要手写）。
+项目清单 `~/gxdeploy/deploy/projects.conf`，日志 `~/deploy-log.jsonl`（自动写，不要手写）。
 数据库**不会**随 rollback 回滚，迁移按 expand → migrate → contract 三步走。
 MD
 

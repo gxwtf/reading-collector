@@ -23,7 +23,7 @@
 - 阅读器改由 **BookOrbit**（`book.gxwtf.cn`，`bookorbit-app` 容器 healthy）独立承担，OIDC 走本站 `/oidc`；Readest / Calibre-Web 弃用，`gxreadest.service` 停用（failed 属预期）
 - **PDF 原样查看**（2026-11-28，`5cf7213`/`7a0734d`）：`kind=document` 且带 `pdfPath` 的条目在详情页用 `<object type="application/pdf">` 指向本站代理 `/api/pdf/<id>`（未登录 401、越权 404）；本地 PDF 可直接拖进投放区，文件落在 `~/reading-pdfs/<sha256>.pdf`；抽取文字仍保留可搜索/划线
 - 内容侧复核（2026-11-30）：`Entry` 33 条、`Highlight` 2 条、PDF 条目 1 条（id 70）；`pnpm typecheck` 通过；`~/reading-pdfs/` 1 个 PDF，`~/reading-books/` 仅剩空目录 `u2691`（书库已移除，`worker/sync_library.sh` 随之删除，无需再跑一致性检查）；`/` 与 `/annotations` 307（登录跳转）、`/books` 404 符合预期
-- 会话与部署小修（2026-11-29）：`src/lib/iron.ts` 的 iron-session `ttl` 改为 24 小时（`e6a781e`）；`scripts/deploy.sh` 只在存在 prisma schema 时才跑 `prisma generate`，纯 MySQL 项目（gxreact 等）不再误判失败（`617a50a`）
+- 会话与部署小修（2026-11-29）：`src/lib/iron.ts` 的 iron-session `ttl` 改为 24 小时（`e6a781e`）；统一部署器（现位于 `~/gxdeploy/scripts/deploy.sh`）只在存在 prisma schema 时才跑 `prisma generate`，纯 MySQL 项目（gxreact 等）不再误判失败（`617a50a`）
 - 前端验证改走 e2e 脚本（`scripts/e2e/`，Edge + playwright-core，10 项断言），不再依赖服务器装 Playwright
 - 账号隔离已落地：笔记/条目按广学账号隔离 DB/API/页面
 - 元数据统一走 **ISBN 匹配**（豆瓣 `/isbn/` 直达），`gx-bookmeta.service` 每 6 小时补全一次
@@ -64,7 +64,7 @@
 ## 设计约束
 
 - 视觉与 `ti.gxwtf.cn`（新版题库）对齐：oklch 语义令牌、`--brand` 品牌红、`rounded-xl` 卡片、`Button size="sm"` 筛选胶囊、导航红色下划线
-- 改前端必须过 `pnpm typecheck`；**禁止在仓库裸跑 `pnpm build`**（会清空 `.next` 导致线上白屏），部署一律 `bash scripts/project.sh deploy reading`；只能使用语义 token，禁 `#hex`、禁 `bg-xxx/15` 这类任意透明度（Tailwind 可能不生成）
+- 改前端必须过 `pnpm typecheck`；**禁止在仓库裸跑 `pnpm build`**（会清空 `.next` 导致线上白屏），部署一律 `~/gxdeploy/scripts/project.sh deploy gxreading`；只能使用语义 token，禁 `#hex`、禁 `bg-xxx/15` 这类任意透明度（Tailwind 可能不生成）
 - 提交：Conventional Commits + 中文；改完同时推主仓
 
 ## 已知坑（都踩过）
@@ -88,4 +88,4 @@
 ## 远程 agent 注意
 
 - 远程 agent **不能 sudo、不能 git push**；需要重启/推送时把命令写进交付说明，由端上或人执行
-- 项目路径 `/home/gxwtf/gxwtf_reading`，部署用 `bash scripts/project.sh deploy reading`（内部固定 `--webpack` 构建 + 快照 + 冒烟 + 失败回滚）
+- 项目路径 `/home/gxwtf/gxwtf_reading`，部署用 `~/gxdeploy/scripts/project.sh deploy gxreading`（构建 + 快照 + 冒烟 + 失败回滚）

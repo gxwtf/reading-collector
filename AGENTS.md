@@ -58,8 +58,8 @@ This is NOT the Next.js you know. 本项目用 Next 16，API 与约定与训练�
 改完不得直接结束：
 
 1. `pnpm typecheck` 必须通过；
-2. 构建只在部署器内跑：`bash scripts/deploy.sh deploy`（`sh` 会因 `set -o pipefail` 报错；
-   只验能否编译用 `bash scripts/deploy.sh build_only`）。**禁止在仓库里裸跑 `pnpm build`**——
+2. 构建只在部署器内跑：`~/gxdeploy/scripts/project.sh deploy gxreading`（部署上线）；
+   只验能否编译用 `~/gxdeploy/scripts/project.sh build gxreading`。**禁止在仓库里裸跑 `pnpm build`**——
    Next 会先清 `.next`，线上立刻白屏；
 3. 动了 Prisma schema：本地 `pnpm db:migrate` 能跑通，且新迁移文件一起提交；
 4. 动了 worker：`python3 -m py_compile worker/*.py`，并用 `python3 worker/worker.py --dry-run` 验证能领到任务；
@@ -82,12 +82,12 @@ docs/          架构与设计说明
 ```bash
 cd ~/gxwtf_reading
 git pull && git status --short          # 必须干净：部署器 rsync 磁盘内容，未提交改动也会上线
-bash scripts/deploy.sh log | tail -3    # 看 30 分钟内有没有别人在部署（部署器没有 flock）
+~/gxdeploy/scripts/project.sh log | tail -3    # 看 30 分钟内有没有别人在部署（部署器没有 flock）
 
 # schema 有变更时：先迁移、再部署，且迁移必须向后兼容（删列/改类型分两次发布）
 pnpm exec prisma migrate deploy
 
-bash scripts/deploy.sh deploy           # 构建 → 快照 → 切换 → 重启 → 冒烟；失败自动回滚
+~/gxdeploy/scripts/project.sh deploy gxreading   # 构建 → 快照 → 切换 → 重启 → 冒烟；失败自动回滚
 
 # 动了 worker/*.py 才需要（部署器只重启 gxreading，不含 worker）
 sudo -n systemctl restart gxreading-worker.service
@@ -162,7 +162,7 @@ journalctl -u gxreading-worker -n 20 --no-pager   # 无 traceback
 | 接口 | 真实 curl：正常 + 未登录 + 越权 + 非法输入。要登录态先铸 cookie（见下） |
 | 前端 | typecheck 不够。跑 `node scripts/e2e/smoke.mjs`（Edge + playwright-core，10 项断言，含登录/布局/排版面板/搜索高亮/深色/390px），退出码 0 才算过；它同时落截图到 `~/e2e-shots/<日期>/` 供人复核。**「服务器没 Playwright 所以只能人肉点」是错的**——系统已有 Edge 158，见 `docs/tasks/2026-11-28-e2e-capability.md` |
 | schema | `prisma validate` → `migrate deploy` → 查表结构；删列/改类型分两次发布 |
-| 部署 | `bash scripts/deploy.sh deploy`（`sh` 会报 `Illegal option -o pipefail`），冒烟全绿，确认回滚点 |
+| 部署 | `~/gxdeploy/scripts/project.sh deploy gxreading`，冒烟全绿，确认回滚点 |
 
 报完成时给三件套：改了什么 / 为什么 / **怎么验证的（贴实际输出）**。没测的部分点名说。
 
@@ -187,7 +187,7 @@ node ./mint-tmp.mjs; rm -f ./mint-tmp.mjs
 ```bash
 journalctl -u gxreading -n 50 --no-pager | grep -iE 'error|traceback'   # 无新错误
 curl -s localhost:3005/api/health                                       # db: up
-bash scripts/deploy.sh log | tail -1                                    # 记录落地
+~/gxdeploy/scripts/project.sh log | tail -1                             # 记录落地
 ```
 
 **未实测不是终态**：登记进任务文件，写清复测人和日期，不能凭一句「没测」结项。
