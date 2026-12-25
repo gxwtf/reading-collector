@@ -95,3 +95,4 @@
 
 - 远程 agent **不能 sudo、不能 git push**；需要重启/推送时把命令写进交付说明，由端上或人执行
 - 项目路径 `/home/gxwtf/gxwtf_reading`，部署用 `~/gxdeploy/scripts/project.sh deploy gxreading`（构建 + 快照 + 冒烟 + 失败回滚）
+- 内容侧复核（2026-12-26）：`pnpm typecheck` 通过；DB `Entry` 33 条、`Highlight` 2 条、PDF 条目 1 条（id 70 → `~/reading-pdfs/bdfaa68d8984f0dc02beaca527b76f20.pdf`），`~/reading-pdfs/` 1 个 PDF（吻合）；`/tmp` 仍有 gxwtf 名下超 1 天项 `/tmp/pymp-esm2wex2/sock-15d108f35151`（12-21 起，被 `gxwtf_genbot_server` forkserver PID 3977848 持有并 LISTEN，非本站，保留未删）与 `/tmp/claude-1002/`（agent 自身工作目录，未动）；仓库无未跟踪 `.tmp/.bak`；服务 `gxreading`/`gxreading-worker`/`nginx` active，`gxreading-dav`/`gxreadest` inactive（属预期）；磁盘 95%（103G 可用，昨 94%/121G，单日又少 18G，仍非本站（仓库 1.1G））；`gx-bookmeta.timer` 仍 active 每 6 小时失败（最近 12-25 23:15，`worker/enrich_isbn.py` 不存在），已连续 26 天，仍待停用（需 root 权限）
